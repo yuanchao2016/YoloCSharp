@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="YoloObjectDetection/YoloObjectDetection.csproj" Id="26f68f26-360f-4d66-87ee-dbdc8848a5ad" />
+  <Project Path="YoloSharp/YoloSharp.csproj" />
+</Solution>

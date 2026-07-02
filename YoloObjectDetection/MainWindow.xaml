@@ -1,0 +1,386 @@
+﻿<Window x:Class="YoloObjectDetection.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:YoloObjectDetection.Controls"
+        Title="Yolo Image Recognition" Height="900" Width="1400">
+    <Window.Resources>
+        <Style TargetType="DataGrid">
+            <!-- 整体背景 -->
+            <Setter Property="Background" Value="#F5F7FA"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#EDF2F7"/>
+            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+            <Setter Property="RowHeight" Value="40"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="AlternationCount" Value="2"/>
+
+            <!-- 圆角（需要包裹在 Border 中） -->
+          
+            <!-- 合并后的 RowStyle -->
+            <Setter Property="RowStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridRow">
+                        <Style.Triggers>
+                            <!-- 斑马纹 -->
+                            <Trigger Property="AlternationIndex" Value="0">
+                                <Setter Property="Background" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="AlternationIndex" Value="1">
+                                <Setter Property="Background" Value="#F8FAFE"/>
+                            </Trigger>
+
+                            <!-- 悬停高亮 -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#EBF5FF"/>
+                                <Setter Property="BorderBrush" Value="#BFDBFE"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+
+            <!-- 表头样式 -->
+            <Setter Property="ColumnHeaderStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#F1F5F9"/>
+                        <Setter Property="Foreground" Value="#1E293B"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="FontSize" Value="13"/>
+                        <Setter Property="Height" Value="44"/>
+                        <Setter Property="BorderBrush" Value="#E2E8F0"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Setter Property="Padding" Value="12,0"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridColumnHeader">
+                                    <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+
+            <!-- 单元格样式 -->
+            <Setter Property="CellStyle">
+                <Setter.Value>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="Padding" Value="12,0"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+
+                        <!-- 选中时保持字体颜色 -->
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#DBEAFE"/>
+                                <Setter Property="Foreground" Value="#1E40AF"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+    <Grid>
+        <TabControl>
+            <TabItem Header="Image">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Grid.Row="0" BorderBrush="Gray" BorderThickness="1" Margin="5">
+
+                        <Grid>
+                           
+                       
+                            <Image Name="PreviewImage" StretchDirection="Both" Stretch="UniformToFill" AllowDrop="True" Drop="PreviewImage_Drop" DragOver="PreviewImage_DragOver" />
+                          
+                            <Canvas Name="OverlayCanvas" IsHitTestVisible="False" />
+
+                           
+                        </Grid>
+
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Grid.Row="0" Margin="5" Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                            <Button Name="OpenButton" Width="90" Margin="0,0,8,0" Click="OpenButton_Click">Open Image</Button>
+                            <Button Name="DetectButton" Width="90" Click="DetectButton_Click">Detect</Button>
+                            <Button Name="ClearButton" Width="90" Margin="8,0,0,0" Click="ClearButton_Click">Clear</Button>
+                        </StackPanel>
+
+                        <GroupBox Header="Model" Margin="0,0,0,8">
+                            <StackPanel Margin="6">
+                                <TextBlock Text="Select Model:" FontWeight="Bold" />
+                           
+                                <ComboBox Name="ModelComboBox" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}" DisplayMemberPath="DesAll" SelectionChanged="ModelComboBox_SelectionChanged" />
+                               
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Description" Margin="0,0,0,8" >
+                            <DataGrid ItemsSource="{Binding Detections}" EnableRowVirtualization="True" Height="400"
+                                EnableColumnVirtualization="True"
+                                VirtualizingPanel.ScrollUnit="Pixel"
+                                VirtualizingPanel.VirtualizationMode="Recycling"
+                                ScrollViewer.IsDeferredScrollingEnabled="False"
+                                VirtualizingPanel.CacheLength="0,0"
+                                ScrollViewer.CanContentScroll="True"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                SelectedItem="{Binding SelectItem}"
+                                AutoGenerateColumns="False"  
+                                CanUserAddRows="True"
+                                IsReadOnly="True">     
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Index" Binding="{Binding Index}" Width="50"/>
+                                    <!--<DataGridTextColumn Header="ID" Binding="{Binding ID}" Width="50"/>-->
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" MinWidth="80" Width="auto"/>
+                                    <DataGridTextColumn Header="Position" Binding="{Binding Position}"  MinWidth="80" Width="auto"/>
+                                    <DataGridTextColumn Header="Similarity" Binding="{Binding Similarity}"  MinWidth="80" Width="auto"/>
+                                    <DataGridTemplateColumn Header="Image" Width="auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Image Source="{Binding ImageSource}"   Width="150" Height="100"     Stretch="None"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                        <Grid Margin="0,0,0,8" Height="240">
+                            <Image x:Name="imgShow" Stretch="None" ></Image>
+                        </Grid>
+                       
+                    </StackPanel>
+
+                    <!-- 状态栏 -->
+                    <StatusBar Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                        <StatusBarItem>
+                            <TextBlock Name="StatusTextBlock" Text="{Binding StatusMessage, Mode=OneWay}" />
+                        </StatusBarItem>
+                        <StatusBarItem>
+                            <TextBlock Text=" | " />
+                        </StatusBarItem>
+                        <StatusBarItem>
+                            <TextBlock Name="TimeTextBlock" Text="{Binding DetectionTime, Mode=OneWay}" />
+                        </StatusBarItem>
+                        <StatusBarItem HorizontalAlignment="Right">
+                            <ProgressBar Name="ProgressBar" Width="200" Height="16" IsIndeterminate="{Binding IsBusy}" Visibility="Visible" />
+                        </StatusBarItem>
+                    </StatusBar>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Video">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Grid.Row="0" BorderBrush="Gray" BorderThickness="1" Margin="5">
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="35" />
+                            </Grid.RowDefinitions>
+                       
+                            <Border Background="Black"  BorderBrush="Gray" BorderThickness="1" Grid.Row="0">
+                                <Image Name="videoImage" StretchDirection="Both" Stretch="Uniform" AllowDrop="True" Drop="PreviewImage_Drop" DragOver="PreviewImage_DragOver" />
+                            </Border>
+                            <Grid Grid.Row="1" Margin="5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Slider x:Name="sliderPlay"  Minimum="0" Maximum="100" Value="0" Margin="5,2,5,2"  Grid.Column="0"
+                                       PreviewMouseLeftButtonDown="SliderPlay_PreviewMouseLeftButtonDown"  VerticalAlignment="Center"
+                                       PreviewMouseLeftButtonUp="SliderPlay_PreviewMouseLeftButtonUp"
+                                       ValueChanged="SliderPlay_ValueChanged" />
+                                <TextBlock x:Name="txtCurrentTime" Text="00:00:00" Foreground="Gray" VerticalAlignment="Center" Grid.Column="1"/>
+                                <TextBlock Text="/" Foreground="Gray" VerticalAlignment="Center" Grid.Column="2"/>
+                                <TextBlock x:Name="txtTotalTime" Text="00:00:00" Foreground="Gray" VerticalAlignment="Center"  Grid.Column="3 "/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Row="1" Grid.Column="4">
+                                    <!--<Button x:Name="BtnPlay" Click="BtnPlay_Click">播放</Button>-->
+                                   
+                               
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Grid.Row="0" Margin="5" Orientation="Vertical">
+                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                            <Button Name="OpenVideoButton" Width="auto" Margin="0,0,8,0" Click="OpenVideoButton_Click">Open Video</Button>
+                            <Button Name="OpenCameraButton" Width="auto" Margin="0,0,8,0" Click="OpenCameraButton_Click">Open Camera</Button>
+                            <Button Name="CloseVideoButton" Width="auto" Margin="0,0,8,0" Click="CloseVideoButton_Click">Close Video</Button>
+                            <Button x:Name="BtnPause" Width="auto" Click="BtnPause_Click" Margin="0,0,8,0">Pause/Resume</Button>
+                            <Button x:Name="BtnClear" Width="auto" Click="BtnClear_Click">Clear</Button>
+                            <CheckBox x:Name="chkRecognize" Content="Recognize" Margin="10,0,10,0" IsChecked="True" VerticalAlignment="Center"></CheckBox>
+                            <TextBlock Name="FpsText" Foreground="Green" VerticalAlignment="Center" Text="FPS: 0" Margin="8,0,0,0" FontWeight="Bold" />
+                            <TextBlock Name="SizeText" Foreground="Green" VerticalAlignment="Center" Text="Resolution:" Margin="8,0,0,0" FontWeight="Bold" />
+
+                        </WrapPanel>
+
+                        <!-- Display the recognition results preview (from the model's ProcessedImage/PlottedImage) -->
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Height="200">
+                            <Image x:Name="VideoProcessedImage" Stretch="Uniform" />
+                        </Border>
+
+                        <GroupBox Header="Model" Margin="0,0,0,8">
+                            <StackPanel Margin="6">
+                                <TextBlock Text="Select Model:" FontWeight="Bold" />
+                                <!-- Bind to the backend ViewModel's Models and SelectedModel -->
+                                <ComboBox Name="ModelVdieoComboBox" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}" DisplayMemberPath="DesAll" SelectionChanged="ModelComboBox_SelectionChanged" />
+                              
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Description" Margin="0,0,0,8" >
+                            <!-- Bind to the backend's Detections collection -->
+                            <DataGrid ItemsSource="{Binding DetectionsVideo}" EnableRowVirtualization="True" Height="400"
+                                EnableColumnVirtualization="True"
+                                VirtualizingPanel.ScrollUnit="Pixel"
+                                VirtualizingPanel.VirtualizationMode="Recycling"
+                                ScrollViewer.IsDeferredScrollingEnabled="False"
+                                VirtualizingPanel.CacheLength="0,0"
+                                ScrollViewer.CanContentScroll="True"
+                                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                AutoGenerateColumns="False"  
+                                CanUserAddRows="True"
+                                IsReadOnly="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Index" Binding="{Binding Index}" MinWidth="50"/>
+                                    <!--<DataGridTextColumn Header="ID" Binding="{Binding ID}" Width="50"/>-->
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" MinWidth="80" Width="auto"/>
+                                    <DataGridTextColumn Header="Position" Binding="{Binding Position}"  MinWidth="80" Width="auto"/>
+                                    <DataGridTextColumn Header="Similarity" Binding="{Binding Similarity}"  MinWidth="80" Width="auto"/>
+                                    <DataGridTemplateColumn Header="Image (Click to view larger)" MinWidth="60" Width="auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Image Source="{Binding ImageSource}"   MaxWidth="80" Height="60"     Stretch="Uniform" MouseLeftButtonUp="Thumbnail_MouseLeftButtonUp" Cursor="Hand"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </StackPanel>
+
+                    <!-- Status Bar -->
+                    <StatusBar Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                        <StatusBarItem>
+                            <!--<TextBlock Name="StatusTextBlock" Text="{Binding StatusMessage, Mode=OneWay}" />-->
+                        </StatusBarItem>
+                        <StatusBarItem>
+                            <TextBlock Text=" | " />
+                        </StatusBarItem>
+                        <StatusBarItem>
+                            <!--<TextBlock Name="TimeTextBlock" Text="{Binding DetectionTime, Mode=OneWay}" />-->
+                        </StatusBarItem>
+                        <StatusBarItem HorizontalAlignment="Right">
+                            <!--<ProgressBar Name="ProgressBar" Width="200" Height="16" IsIndeterminate="{Binding IsBusy}" Visibility="Visible" />-->
+                        </StatusBarItem>
+                    </StatusBar>
+                </Grid>
+
+            </TabItem>
+            <TabItem x:Name="TabRecord" Header="Record">
+                <ctrl:RecordQueryControl />
+            </TabItem>
+            <TabItem Header="Feature Introduction">
+                <StackPanel Margin="10">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Height="700">
+                        <StackPanel>
+                            <TextBlock Text="YoloSharp - Image/Video Object Detection and Tracking Demo" FontSize="16" FontWeight="Bold" Margin="0,0,0,8" />
+
+                            <TextBlock Text="One-line introduction: An ONNX-based YOLO inference demo and visualization tool, supporting image recognition, real-time video recognition, ByteTrack tracking, and result preview." TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                            <TextBlock Text="Main Features:" FontWeight="Bold" Margin="0,6,0,4" />
+                            <TextBlock Text="• Image Recognition: Open images and use the selected ONNX model for detection, displaying detection results and time; crop targets as thumbnails and support popup viewing of large images." TextWrapping="Wrap" Margin="8,0,0,4" />
+                            <TextBlock Text="• Video Processing: Open local videos and display frame by frame; background asynchronous inference (non-blocking UI), real-time display of the latest frame, and visualization of results after recognition. Supports playback progress seeking." TextWrapping="Wrap" Margin="8,0,0,4" />
+                            <TextBlock Text="• Object Tracking: Integrates ByteTrack-style tracker, assigns stable IDs to detected objects, and predicts positions during detection gaps to maintain display continuity." TextWrapping="Wrap" Margin="8,0,0,4" />
+                            <TextBlock Text="• Model Management: Automatically scans the models directory to load ONNX models, allows switching models at runtime, and supports SessionOptions optimization." TextWrapping="Wrap" Margin="8,0,0,4" />
+
+                            <TextBlock Text="Performance and Compatibility:" FontWeight="Bold" Margin="0,6,0,4" />
+                            <TextBlock Text="• Supports CPU and optional CUDA/OpenVINO/DirectML backends (depending on runtime configuration)." TextWrapping="Wrap" Margin="8,0,0,4" />
+                            <TextBlock Text="• Supports input scaling (long side scaling) to balance accuracy and speed, default configurable to 640 (adjustable in code)." TextWrapping="Wrap" Margin="8,0,0,4" />
+
+                            <TextBlock Text="Quick Start:" FontWeight="Bold" Margin="0,6,0,4" />
+                            <TextBlock Text="1. Environment: Install .NET 10 SDK." TextWrapping="Wrap" Margin="8,0,0,2" />
+                            <TextBlock Text="2. Build: Open YoloSharp.slnx, build using Visual Studio or dotnet build." TextWrapping="Wrap" Margin="8,0,0,2" />
+                            <TextBlock Text="3. Run: Launch the application, select a model, open an image or video, and check the box to start inference and tracking." TextWrapping="Wrap" Margin="8,0,0,2" />
+
+                            <TextBlock Text="Usage Recommendations:" FontWeight="Bold" Margin="0,6,0,4" />
+                            <TextBlock Text="• In CPU-only scenarios, use the 'process latest frame only + skip frames' strategy, combined with the tracker for smooth display." TextWrapping="Wrap" Margin="8,0,0,2" />
+                            <TextBlock Text="• For higher throughput: try model quantization (INT8), use lightweight models, or enable dedicated inference providers." TextWrapping="Wrap" Margin="8,0,0,2" />
+
+                            <TextBlock Text="Contributions and License Recommendations:" FontWeight="Bold" Margin="0,6,0,4" />
+                            <TextBlock Text="• Recommended licenses: MIT or Apache-2.0. Contribution process: Fork -> feature branch -> Pull Request." TextWrapping="Wrap" Margin="8,0,0,2" />
+
+                            <TextBlock Text="Known Limitations:" FontWeight="Bold" Margin="0,6,0,4" />
+                            <TextBlock Text="• Different video decoders and seek behaviors vary across platforms/codecs; some video files may not seek accurately." TextWrapping="Wrap" Margin="8,0,0,2" />
+                            <TextBlock Text="• Thumbnail generation increases CPU load; limit update frequency or disable when there are many targets." TextWrapping="Wrap" Margin="8,0,0,2" />
+
+                            <TextBlock Text="Recognizable Object Categories (Example: COCO 80 classes, actual depends on selected model):" FontWeight="Bold" Margin="0,8,0,4" />
+                            <TextBlock TextWrapping="Wrap" Margin="8,0,0,4">
+                                person, bicycle, car, motorcycle, airplane, bus, train, truck, boat, traffic light,
+                                fire hydrant, stop sign, parking meter, bench, bird, cat, dog, horse, sheep, cow,
+                                elephant, bear, zebra, giraffe, backpack, umbrella, handbag, tie, suitcase, frisbee,
+                                skis, snowboard, sports ball, kite, baseball bat, baseball glove, skateboard, surfboard, tennis racket,
+                                bottle, wine glass, cup, fork, knife, spoon, bowl, banana, apple, sandwich, orange, broccoli, carrot,
+                                hot dog, pizza, donut, cake, chair, couch, potted plant, bed, dining table, toilet, tv, laptop, mouse,
+                                remote, keyboard, cell phone, microwave, oven, toaster, sink, refrigerator, book, clock, vase, scissors,
+                                teddy bear, hair drier, toothbrush
+                            </TextBlock>
+                            <TextBlock Text="Note: The label set (classes) may vary for different models. To view the actual labels for a specific model, please check the labels/names file in the same directory as the model or use YoloPredictor.Metadata at runtime." TextWrapping="Wrap" Margin="8,0,0,4" />
+
+                            <TextBlock Text="Recognizable Object Categories for Each Model (Read from Model Metadata):" FontWeight="Bold" Margin="0,8,0,4" />
+                            <ItemsControl ItemsSource="{Binding Models}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,6,0,6">
+                                            <TextBlock Text="{Binding DesAll}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding ClassesWithNotes}" TextWrapping="Wrap" Margin="8,2,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="• " TextWrapping="Wrap" Margin="8,0,0,2" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </StackPanel>
+            </TabItem>
+
+
+           
+        </TabControl>
+    </Grid>
+ 
+</Window>

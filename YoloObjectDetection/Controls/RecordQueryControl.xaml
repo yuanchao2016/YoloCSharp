@@ -1,0 +1,47 @@
+<UserControl x:Class="YoloObjectDetection.Controls.RecordQueryControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:YoloObjectDetection.Controls"
+             Height="600" Width="Auto">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,8" VerticalAlignment="Center">
+            <TextBlock VerticalAlignment="Center" Margin="0,0,8,0">名称:</TextBlock>
+            <TextBox x:Name="txtName" Width="200" Margin="0,0,12,0" />
+            <TextBlock VerticalAlignment="Center" Margin="0,0,8,0">开始:</TextBlock>
+            <DatePicker x:Name="dpStart" Width="140" Margin="0,0,12,0" />
+            <TextBlock VerticalAlignment="Center" Margin="0,0,8,0">结束:</TextBlock>
+            <DatePicker x:Name="dpEnd" Width="140" Margin="0,0,12,0" />
+            <Button x:Name="btnSearch" Width="90" Click="BtnSearch_Click">查询</Button>
+            <Button x:Name="btnOpenDb" Width="110" Margin="8,0,0,0" Click="BtnOpenDb_Click">选择数据库</Button>
+            <TextBlock x:Name="txtDbPath" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="Gray" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <DataGrid x:Name="dgRecords" Grid.Column="0" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionChanged="DgRecords_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="相似度" Binding="{Binding Similarity}" Width="100"/>
+                    <DataGridTextColumn Header="位置" Binding="{Binding Position}" Width="120"/>
+                    <DataGridTextColumn Header="识别时间" Binding="{Binding RecognizeTime}" Width="160"/>
+                    <DataGridTextColumn Header="原文件名" Binding="{Binding OriginalFileName}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Margin="8">
+                <StackPanel>
+                    <TextBlock Text="选中项预览" FontWeight="Bold" Margin="6" />
+                    <Image x:Name="imgPreview" Stretch="Uniform" Margin="6"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,70 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>Compunet.YoloSharp</RootNamespace>
+		<IsAotCompatible>true</IsAotCompatible>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<!-- Enable GPU package for local development when using an NVIDIA GPU (e.g., RTX 3060) -->
+		<GpuPackage>true</GpuPackage>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<PackageName>YoloSharp</PackageName>
+		<OnnxRuntimeVersion>1.23.2</OnnxRuntimeVersion>
+		<OnnxRuntimePackage>Microsoft.ML.OnnxRuntime</OnnxRuntimePackage>
+		<PackageName Condition="'$(GpuPackage)' == 'true'">$(PackageName).Gpu</PackageName>
+		<PackageName Condition="'$(CorePackage)' == 'true'">$(PackageName).Core</PackageName>
+		<OnnxRuntimePackage Condition="'$(GpuPackage)' == 'true'">$(OnnxRuntimePackage).Gpu</OnnxRuntimePackage>
+		<OnnxRuntimePackage Condition="'$(CorePackage)' == 'true'">$(OnnxRuntimePackage).Managed</OnnxRuntimePackage>
+		<DefineConstants Condition="'$(GpuPackage)' == 'true'">$(DefineConstants);USE_CUDA_DEFAULT</DefineConstants>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+       <!-- Enable GPU package for Release builds when you want the package to target CUDA/GPU -->
+		<GpuPackage>true</GpuPackage>
+		<PackageId>$(PackageName)</PackageId>
+		<AssemblyName>$(PackageName)</AssemblyName>
+		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<Description>Use YOLO11 in real-time for object detection tasks, with edge performance, powered by ONNX-Runtime.</Description>
+        <PackageProjectUrl>https://github.com/dme-compunet/YoloSharp</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/dme-compunet/YoloSharp.git</RepositoryUrl>
+		<PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageTags>image-classification object-detection pose-estimation instance-segmentation onnx imagesharp onnx-runtime ultralytics yolov8 yolov10 yolo11 yolov12</PackageTags>
+		<PackageIcon>Icon.png</PackageIcon>
+		<Authors>Compunet</Authors>
+		<Version>6.1.0</Version>
+		<Deterministic>true</Deterministic>
+		<DebugType>embedded</DebugType>
+	</PropertyGroup>
+
+
+	<!-- Ensure nuget show deterministic tag as valid, https://devblogs.microsoft.com/dotnet/producing-packages-with-source-link/#deterministic-builds -->
+	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\Icon.png" Pack="True" PackagePath="" Visible="False" />
+		<None Include="..\..\README.md" Pack="True" PackagePath="" Visible="False" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Clipper2" Version="2.0.0" />
+		<PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+		<PackageReference Include="SixLabors.ImageSharp.Drawing" Version="2.1.7" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.1" />
+		<PackageReference Include="$(OnnxRuntimePackage)" Version="$(OnnxRuntimeVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Convert\" />
+	  <Folder Include="Tracking\" />
+	</ItemGroup>
+
+</Project>

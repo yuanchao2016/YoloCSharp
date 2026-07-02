@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <ApplicationIcon>favicon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="CommonHelper.cs~RF59a95e.TMP" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="favicon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ByteTrackCSharp" Version="0.0.1" />
+    <PackageReference Include="OpenCvSharp4" Version="4.7.0.20230618" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.7.0.20230618" />
+    <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.8.0.20230708" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\YoloSharp\YoloSharp.csproj" />
+  </ItemGroup>
+
+</Project>
