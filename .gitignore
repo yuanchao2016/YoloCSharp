@@ -1,0 +1,28 @@
+## Build outputs
+bin/
+obj/
+
+## Visual Studio files
+.vs/
+*.user
+*.suo
+*.userprefs
+*.pidb
+
+## NuGet packages
+packages/
+*.nupkg
+# NuGet restore cache (auto-generated)
+*.lock.json
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Rider / ReSharper
+.idea/
+_ReSharper*/
+*.resharper
+
+## Test results
+TestResults/
