@@ -3,10 +3,251 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:YoloCSharp"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="YoloCSharp — YOLO Image &amp; Video Recognition"
+        Height="750" Width="1100"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen">
 
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ═══════════════════════════════ Header ═══════════════════════════════ -->
+        <Border Grid.Row="0" Background="{StaticResource AccentDarkBrush}" Padding="16,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="YoloCSharp"
+                           FontSize="20" FontWeight="Bold" Foreground="White"
+                           VerticalAlignment="Center"/>
+                <TextBlock Text=" — YOLO Image &amp; Video Recognition"
+                           FontSize="16" Foreground="#BBBBDD"
+                           VerticalAlignment="Center" Margin="0,1,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ══════════════════════════ Main TabControl ═══════════════════════════ -->
+        <TabControl Grid.Row="1" Margin="0">
+
+            <!-- ─────────────────────── Image Detection Tab ─────────────────────── -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="📷  Image Detection" FontSize="13" Padding="4,2"/>
+                </TabItem.Header>
+
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Controls panel -->
+                    <Border Grid.Row="0" Background="#F5F5F5" BorderBrush="#DDDDDD"
+                            BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Model path -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Model (.onnx):"
+                                       VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <TextBox  Grid.Row="0" Grid.Column="1"
+                                      x:Name="ImgModelPath"
+                                      Height="28"
+                                      ToolTip="Path to the YOLOv8/v11 ONNX model file"/>
+                            <Button   Grid.Row="0" Grid.Column="2"
+                                      Content="Browse…" Width="72" Height="28" Margin="6,0,0,0"
+                                      Style="{StaticResource AccentButton}"
+                                      Background="{StaticResource AccentBlueBrush}"
+                                      Click="BrowseImageModel_Click"/>
+
+                            <!-- Image path -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Image:"
+                                       VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <TextBox  Grid.Row="2" Grid.Column="1"
+                                      x:Name="ImgFilePath"
+                                      Height="28"
+                                      ToolTip="Path to the input image (JPG, PNG, BMP, …)"/>
+                            <Button   Grid.Row="2" Grid.Column="2"
+                                      Content="Browse…" Width="72" Height="28" Margin="6,0,0,0"
+                                      Style="{StaticResource AccentButton}"
+                                      Background="{StaticResource AccentBlueBrush}"
+                                      Click="BrowseImageFile_Click"/>
+
+                            <!-- Thresholds + Run -->
+                            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
+                                        Orientation="Horizontal">
+                                <TextBlock Text="Confidence:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBox x:Name="ImgConfidence" Text="0.25" Width="55" Height="26"/>
+                                <TextBlock Text="IoU:" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                                <TextBox x:Name="ImgIou" Text="0.45" Width="55" Height="26"/>
+                                <Button x:Name="RunImageBtn"
+                                        Content="▶  Detect" Width="100" Height="28" Margin="16,0,0,0"
+                                        Style="{StaticResource AccentButton}"
+                                        Background="{StaticResource AccentGreenBrush}"
+                                        Click="RunImageDetection_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Image preview + detections list -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="220"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Annotated image preview -->
+                        <Border Grid.Column="0"
+                                BorderBrush="#BBBBBB" BorderThickness="1" CornerRadius="4"
+                                Background="#1A1A1A" Margin="0,0,6,0">
+                            <Image x:Name="ImgPreview" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+
+                        <!-- Detection results list -->
+                        <Grid Grid.Column="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Detections" FontWeight="Bold"
+                                       FontSize="13" Margin="0,0,0,4"/>
+                            <ListBox Grid.Row="1" x:Name="ImgDetectionList"
+                                     BorderBrush="#BBBBBB" BorderThickness="1"
+                                     FontFamily="Consolas" FontSize="12">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Padding="2,1"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Status row -->
+                    <TextBlock Grid.Row="2" x:Name="ImgStatus"
+                               Text="Ready — select a model and an image, then click Detect."
+                               Foreground="#555555" FontSize="12" Margin="0,6,0,0"/>
+                </Grid>
+            </TabItem>
+
+            <!-- ─────────────────────── Video Detection Tab ─────────────────────── -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="🎬  Video Detection" FontSize="13" Padding="4,2"/>
+                </TabItem.Header>
+
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Controls panel -->
+                    <Border Grid.Row="0" Background="#F5F5F5" BorderBrush="#DDDDDD"
+                            BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Model path -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Model (.onnx):"
+                                       VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <TextBox  Grid.Row="0" Grid.Column="1"
+                                      x:Name="VidModelPath"
+                                      Height="28"
+                                      ToolTip="Path to the YOLOv8/v11 ONNX model file"/>
+                            <Button   Grid.Row="0" Grid.Column="2"
+                                      Content="Browse…" Width="72" Height="28" Margin="6,0,0,0"
+                                      Style="{StaticResource AccentButton}"
+                                      Background="{StaticResource AccentBlueBrush}"
+                                      Click="BrowseVideoModel_Click"/>
+
+                            <!-- Video source -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Source:"
+                                       VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <TextBox  Grid.Row="2" Grid.Column="1"
+                                      x:Name="VidSource"
+                                      Height="28"
+                                      ToolTip="Video file path  OR  device=CameraName:Width:Height:FPS  (e.g. device=0:1280:720:30 on Linux)"/>
+                            <StackPanel Grid.Row="2" Grid.Column="2"
+                                        Orientation="Horizontal" Margin="6,0,0,0">
+                                <Button Content="Browse…" Width="72" Height="28"
+                                        Style="{StaticResource AccentButton}"
+                                        Background="{StaticResource AccentBlueBrush}"
+                                        Click="BrowseVideoFile_Click"/>
+                            </StackPanel>
+
+                            <!-- Thresholds + Start/Stop -->
+                            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
+                                        Orientation="Horizontal">
+                                <TextBlock Text="Confidence:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBox x:Name="VidConfidence" Text="0.25" Width="55" Height="26"/>
+                                <TextBlock Text="IoU:" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                                <TextBox x:Name="VidIou" Text="0.45" Width="55" Height="26"/>
+                                <Button x:Name="StartStopVideoBtn"
+                                        Content="▶  Start" Width="100" Height="28" Margin="16,0,0,0"
+                                        Style="{StaticResource AccentButton}"
+                                        Background="{StaticResource AccentBlueBrush}"
+                                        Click="StartStopVideo_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Video frame display -->
+                    <Border Grid.Row="1"
+                            BorderBrush="#BBBBBB" BorderThickness="1" CornerRadius="4"
+                            Background="#1A1A1A">
+                        <Image x:Name="VideoFrameDisplay" Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="LowQuality"/>
+                    </Border>
+
+                    <!-- Status / stats row -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock x:Name="VidStatus"
+                                   Text="Ready — select a model and a video source, then click Start."
+                                   Foreground="#555555" FontSize="12"/>
+                        <TextBlock x:Name="VidFps"
+                                   Foreground="{StaticResource AccentGreenBrush}"
+                                   FontWeight="Bold" FontSize="12" Margin="20,0,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- ═══════════════════════════ Status Bar ═══════════════════════════════ -->
+        <StatusBar Grid.Row="2" Background="#EEEEEE">
+            <StatusBarItem>
+                <TextBlock x:Name="AppStatusText"
+                           Text="YoloCSharp ready. FFmpeg must be installed and on PATH for video processing."
+                           FontSize="11" Foreground="#444444"/>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>

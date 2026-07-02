@@ -6,6 +6,27 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <RootNamespace>YoloCSharp</RootNamespace>
+    <AssemblyName>YoloCSharp</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Allow building the Windows-targeted project on non-Windows platforms (e.g. CI) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Core YOLO inference library (ONNX Runtime + SkiaSharp based) -->
+    <PackageReference Include="YoloDotNet" Version="4.2.0" />
+    <!--
+      Choose exactly ONE execution provider below.
+      CPU is the universal default; uncomment CUDA/DirectML for GPU acceleration.
+    -->
+    <PackageReference Include="YoloDotNet.ExecutionProvider.Cpu" Version="1.1.0" />
+    <!--
+    <PackageReference Include="YoloDotNet.ExecutionProvider.Cuda" Version="1.1.0" />
+    <PackageReference Include="YoloDotNet.ExecutionProvider.DirectML" Version="1.1.0" />
+    -->
+    <!-- SkiaSharp (pulled in by YoloDotNet; pinned here for deterministic resolution) -->
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+  </ItemGroup>
 
 </Project>
